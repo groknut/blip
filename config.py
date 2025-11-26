@@ -37,7 +37,8 @@ CREATE TABLE IF NOT EXISTS `SETTINGS`
 (
     id INTEGER PRIMARY KEY NOT NULL UNiQUE,
     user_id INTEGER NOT NULL UNIQUE,
-    theme TEXT NOT NULL DEFAULT 'default'
+    theme TEXT NOT NULL DEFAULT 'default',
+    FOREIGN KEY ('user_id') REFERENCES `USERS`(`id`)
 )
 """
 )
