@@ -23,18 +23,27 @@ def check_login(username: str, password: str) -> int | None:
     if user and verify_passwd(password, user['password']):
         return user['id']
 
-def new_user(username: str) -> bool:
+def isUsernameTaken(username: str) -> bool:
     return cursor.execute(
             "SELECT id FROM USERS WHERE username = ?", (username, )
     ).fetchone() is None
 
-def get_user(username: str) -> dict:
-    user_id, desc = cursor.execute("SELECT id, description FROM USERS WHERE username = ?", (username,)).fetchone()
+def get_user(username: str = None, user_id: str = None) -> dict:
+
+    if user_id is None and username is None:
+        raise ValueError("user_id & username not found")
+    if user_id is None:
+        user_id = cursor.execute("SELECT id FROM USERS WHERE username = ?", (username,)).fetchone()[0]    
+    if username is None:
+        username = cursor.execute("SELECT username FROM USERS WHERE id = ?", (user_id,)).fetchone()[0]
+
+    desc = cursor.execute("SELECT description FROM USERS WHERE id = ?", (user_id,)).fetchone()[0]
     theme = cursor.execute("SELECT theme FROM SETTINGS WHERE user_id = ?", (user_id, )).fetchone()[0]
     posts = cursor.execute("SELECT text, likes FROM POSTS WHERE user_id = ?", (user_id,)).fetchall()
 
     return {
         'user_id': user_id,
+        'username': username,
         'description': desc,
         'theme': theme,
         'posts': posts
@@ -48,12 +57,11 @@ def update_theme(user_id: int, theme: str = "default") -> str:
         cursor.execute(r"""
             INSERT INTO SETTINGS (user_id) VALUES (?)
         """, (user_id,))
-        connect.commit()
     else:
         cursor.execute(
             "UPDATE SETTINGS SET theme = ? WHERE user_id = ?", (theme, user_id)
         )
-        connect.commit();
+    connect.commit();
     return get_theme(user_id);
 
 def add_user(username: str, password: str, description: str = "") -> int:
@@ -65,3 +73,9 @@ def add_user(username: str, password: str, description: str = "") -> int:
     update_theme(get_user(username)['user_id']);
     return get_user(username)['user_id']
     
+def add_post(user_id: int):
+    cursor.execute(r"""
+    INSERT INTO USERS (username, password, description) VALUES (?, ?, ?)
+    """, (username, password, description))
+        
+    connect.commit()
