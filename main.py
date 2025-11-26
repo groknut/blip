@@ -6,7 +6,8 @@ user_name = "Groknut"
 passwd = "qwerty"
 d = "dev"
 
-print(new_user(user_name))
+print(isUsernameTaken(user_name))
 print(add_user(user_name, passwd, d))
-print(new_user(user_name))
-print(get_user(user_name))
+print(isUsernameTaken(user_name))
+uid = get_user(username = user_name)['user_id']
+print(get_user(user_id = uid))
